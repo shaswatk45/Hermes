@@ -1,0 +1,15 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+pgdata/
+.DS_Store
+Thumbs.db
+
+# Personal / course-submission files (shared separately, not part of the codebase)
+HERMES_MSA_EL_Report.*
+HERMES_GSCM_Slides.html
+HERMES_Slides.html
+HERMES_Explainer.*
+design-samples.html
+report/

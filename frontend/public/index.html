@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HERMES · Freight &amp; Trade Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <div>
+        <div class="brand-name">HERMES</div>
+        <div class="brand-sub">Freight &amp; Trade</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-group">Assistant</div>
+      <button class="nav-item nav-ai" data-view="assistant"><span>✦</span> Ask HERMES</button>
+      <div class="nav-group">Demo flow</div>
+      <button class="nav-item active" data-view="overview"><span>1</span> Overview</button>
+      <button class="nav-item" data-view="new"><span>2</span> Create Shipment</button>
+      <button class="nav-item" data-view="shipments"><span>3</span> Shipments</button>
+      <div class="nav-group">Portals — action required</div>
+      <button class="nav-item" data-view="customs"><span>★</span> Customs Desk <span class="nav-badge" id="badgeCustoms"></span></button>
+      <button class="nav-item" data-view="finance-desk"><span>$</span> Trade Finance <span class="nav-badge" id="badgeBank"></span></button>
+      <button class="nav-item" data-view="workflow"><span>⇄</span> Saga Monitor</button>
+      <div class="nav-group">Explore</div>
+      <button class="nav-item" data-view="map"><span>◎</span> Live Map</button>
+      <button class="nav-item" data-view="analytics"><span>▣</span> Analytics</button>
+      <button class="nav-item" data-view="tools"><span>⚖</span> Trade Tools</button>
+      <button class="nav-item" data-view="events"><span>⚡</span> Live Events</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="dot-ok" id="globalHealthDot"></div>
+      <span id="globalHealthText">checking…</span>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- ✦ ASK HERMES (AI assistant) -->
+    <section class="view" id="view-assistant">
+      <header class="page-head">
+        <h1>Ask HERMES <span class="portal-tag">AI assistant</span></h1>
+        <p>Ask about any shipment, the live trade metrics, the 8 microservices, or how the platform works. Answers come straight from the platform's own live data — nothing is hard-coded.</p>
+      </header>
+      <div class="ai-wrap">
+        <div id="aiChat" class="ai-chat"></div>
+        <div class="ai-suggest" id="aiSuggest"></div>
+        <form id="aiForm" class="ai-bar" autocomplete="off">
+          <input id="aiInput" class="ai-input" type="text" placeholder="Ask HERMES anything…  e.g.  how many shipments are on hold?" />
+          <button class="ai-send" type="submit">Ask ▸</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 1 · OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <header class="page-head">
+        <h1>Overview</h1>
+        <p>HERMES moves an international shipment through 8 independent microservices that coordinate over a message bus — automated hand-offs plus human approval steps in the Customs and Bank portals. Here is the whole system at a glance.</p>
+      </header>
+
+      <!-- Plain-language flow -->
+      <div class="howto">
+        <div class="howto-step"><b>1</b><div><div class="h-t">Create a shipment</div><div class="h-s">Cargo, value, Incoterm, parties</div></div></div>
+        <div class="howto-chev">→</div>
+        <div class="howto-step"><b>2</b><div><div class="h-t">Customs &amp; cost</div><div class="h-s">Screening + duty + landed cost</div></div></div>
+        <div class="howto-chev">→</div>
+        <div class="howto-step"><b>3</b><div><div class="h-t">Book &amp; document</div><div class="h-s">Carrier route + trade docs</div></div></div>
+        <div class="howto-chev">→</div>
+        <div class="howto-step"><b>4</b><div><div class="h-t">Track to delivery</div><div class="h-s">Live milestones</div></div></div>
+      </div>
+      <button class="btn-primary start-demo" data-goto="new">▶ Start the demo — create a shipment</button>
+
+      <div class="stat-row" id="statRow"></div>
+
+      <h2 class="section-title">The 8 microservices</h2>
+      <div class="service-grid" id="serviceGrid"></div>
+
+      <h2 class="section-title">How they talk — one shipment, one event chain</h2>
+      <div class="flow" id="flow">
+        <div class="flow-node"><b>Shipment</b><span>shipment.created</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><b>Compliance</b><span>duty · screening</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><b>Booking</b><span>carrier · route</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><b>Docs</b><span>B/L · invoice</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><b>Tracking</b><span>milestones</span></div>
+      </div>
+      <p class="flow-note">Each service reacts to the previous one's event over a message bus — no central controller. A compliance <b>hold</b> stops the chain and flags the shipment.</p>
+    </section>
+
+    <!-- CUSTOMS DESK (portal) -->
+    <section class="view" id="view-customs">
+      <header class="page-head">
+        <h1>Customs Desk <span class="portal-tag">Compliance Officer portal</span></h1>
+        <p>Shipments the Compliance service put <b>ON HOLD</b> land here as tasks. Clearing one resumes the saga (booking proceeds); rejecting one triggers a <b>compensating transaction</b> that cancels the shipment. Your decision is published as an event other services react to.</p>
+      </header>
+      <div id="customsTasks" class="task-list"></div>
+    </section>
+
+    <!-- TRADE FINANCE DESK (portal) -->
+    <section class="view" id="view-finance-desk">
+      <header class="page-head">
+        <h1>Trade Finance <span class="portal-tag">Issuing Bank portal</span></h1>
+        <p>Every Letter of Credit is applied for, then waits here for the bank to <b>approve</b> it. Approving activates the LC; rejecting voids it. The Finance service updates its own record and notifies the shipment — pure cross-service coordination.</p>
+      </header>
+      <div id="bankTasks" class="task-list"></div>
+    </section>
+
+    <!-- SAGA MONITOR -->
+    <section class="view" id="view-workflow">
+      <header class="page-head">
+        <h1>Saga Monitor <span class="portal-tag">Workflow orchestrator</span></h1>
+        <p>The workflow service tracks every shipment's saga state across all services. Green = done, amber = running/waiting, red = held or compensated. This is the orchestration view on top of the event choreography.</p>
+      </header>
+      <div class="saga-legend" id="sagaLegend"></div>
+      <div id="sagaBoard" class="saga-board"></div>
+    </section>
+
+    <!-- LIVE MAP -->
+    <section class="view" id="view-map">
+      <header class="page-head">
+        <h1>Live Map</h1>
+        <p>Every shipment plotted on its real trade lane, origin port to destination port. Arcs are coloured by live status; dots move along the lanes that are in transit. Click any route to open the shipment.</p>
+      </header>
+      <div class="card map-card">
+        <div id="worldMap" class="map-wrap"></div>
+        <div class="map-overlay">
+          <div class="map-stats" id="mapStats">loading…</div>
+          <div class="map-legend">
+            <span><i class="ml" style="background:#1f7a4d"></i>Delivered</span>
+            <span><i class="ml" style="background:#c5720a"></i>In transit</span>
+            <span><i class="ml" style="background:#a59c88"></i>Processing</span>
+            <span><i class="ml" style="background:#bb2d12"></i>On hold</span>
+          </div>
+        </div>
+        <div id="mapNote" class="map-note"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <header class="page-head">
+        <h1>Analytics</h1>
+        <p>Live operational and trade metrics, computed across every shipment the platform has processed. Numbers come straight from the services — nothing is hard-coded.</p>
+      </header>
+      <div class="kpi-band" id="kpiBand"></div>
+      <div class="chart-grid">
+        <div class="card chart-card">
+          <h3>Shipments by status</h3>
+          <div id="chartStatus" class="barset"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Transport mode split</h3>
+          <div id="chartMode" class="donut-wrap"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Trade value by lane — top 6</h3>
+          <div id="chartLane" class="barset"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Duty &amp; tax collected by commodity</h3>
+          <div id="chartDuty" class="barset"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Carriers booked</h3>
+          <div id="chartCarrier" class="barset"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Incoterm usage</h3>
+          <div id="chartInco" class="barset"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · CREATE SHIPMENT -->
+    <section class="view" id="view-new">
+      <header class="page-head">
+        <h1>Create Shipment</h1>
+        <p>Pick an example (or edit the fields), click create, and watch the workflow run live on the right.</p>
+      </header>
+
+      <div class="scenarios">
+        <button type="button" class="scn" data-scn="standard">
+          <b>Example A · Clean shipment</b><span>Electronics · Shanghai → Hamburg · clears customs</span>
+        </button>
+        <button type="button" class="scn alt" data-scn="hold">
+          <b>Example B · Compliance hold</b><span>Flagged shipper · screening stops the shipment</span>
+        </button>
+      </div>
+
+      <div class="split">
+        <form id="shipmentForm" class="card form">
+          <div class="grid2">
+            <label>Origin <input name="origin" value="CN Shanghai" required /></label>
+            <label>Destination <input name="destination" value="DE Hamburg" required /></label>
+          </div>
+          <div class="grid2">
+            <label>Transport Mode
+              <select name="mode"><option>OCEAN</option><option>AIR</option><option>ROAD</option></select>
+            </label>
+            <label>Incoterm
+              <select name="incoterm"><option>FOB</option><option>CIF</option><option>EXW</option><option>DAP</option><option>DDP</option><option>CFR</option><option>FCA</option></select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label>HS Code
+              <select name="hsCode" id="hsSelect"></select>
+            </label>
+            <label>Goods Value <input name="goodsValue" type="number" value="420000" /></label>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced details (optional)</summary>
+            <label>Goods Description <input name="description" value="Portable laptop computers" /></label>
+            <div class="grid3">
+              <label>Quantity <input name="quantity" type="number" value="500" /></label>
+              <label>Weight (kg) <input name="weightKg" type="number" value="2200" /></label>
+              <label>Currency <input name="currency" value="USD" /></label>
+            </div>
+            <div class="grid2">
+              <label>Freight Cost <input name="freight" type="number" value="8500" /></label>
+              <label>Insurance <input name="insurance" type="number" value="2100" /></label>
+            </div>
+            <div class="grid2">
+              <label>Shipper (Seller) <input name="shipperName" value="Shenzhen Tech Exports" /></label>
+              <label>Shipper Country <input name="shipperCountry" value="CN" /></label>
+            </div>
+            <div class="grid2">
+              <label>Consignee (Buyer) <input name="consigneeName" value="Bavaria Imports GmbH" /></label>
+              <label>Consignee Country <input name="consigneeCountry" value="DE" /></label>
+            </div>
+          </details>
+
+          <button type="submit" class="btn-primary">Create shipment &amp; run the workflow</button>
+        </form>
+
+        <div class="card" id="sagaPanel">
+          <h3>Live workflow</h3>
+          <div id="sagaSteps" class="saga empty">Create a shipment to watch each microservice hand off to the next in real time.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · SHIPMENTS -->
+    <section class="view" id="view-shipments">
+      <header class="page-head">
+        <h1>Shipments</h1>
+        <p>Every shipment and its live status. Search, filter by status, then click a row to see its customs cost, route, documents and tracking.</p>
+      </header>
+      <div class="tbl-toolbar">
+        <input id="shipSearch" class="search" type="search" placeholder="Search reference, lane, cargo, party…" />
+        <div class="filter-chips" id="statusFilters"></div>
+      </div>
+      <div class="card"><table class="tbl" id="shipTable"><thead>
+        <tr><th>Reference</th><th>Lane</th><th>Cargo</th><th>Mode</th><th>Incoterm</th><th>Value</th><th>Created</th><th>Status</th></tr>
+      </thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- TRADE TOOLS -->
+    <section class="view" id="view-tools">
+      <header class="page-head">
+        <h1>Trade Tools</h1>
+        <p>The two core Global Trade Management calculations, on their own — handled by the Compliance service.</p>
+      </header>
+      <div class="split">
+        <div class="card">
+          <h3>Landed Cost Calculator</h3>
+          <div class="grid2">
+            <label>Goods Value <input id="lc_goods" type="number" value="420000" /></label>
+            <label>Freight <input id="lc_freight" type="number" value="8500" /></label>
+          </div>
+          <div class="grid2">
+            <label>Insurance <input id="lc_ins" type="number" value="2100" /></label>
+            <label>HS Code <select id="lc_hs"></select></label>
+          </div>
+          <div class="grid3">
+            <label>Origin <input id="lc_origin" value="CN" /></label>
+            <label>Destination <input id="lc_dest" value="DE" /></label>
+            <label>Incoterm <select id="lc_inco"><option>FOB</option><option>CIF</option><option>DDP</option><option>DAP</option><option>EXW</option></select></label>
+          </div>
+          <button class="btn-primary" id="lc_btn">Calculate Landed Cost</button>
+          <div id="lc_result"></div>
+        </div>
+        <div class="card">
+          <h3>Denied-Party &amp; Sanctions Screening</h3>
+          <label>Shipper Name <input id="sc_shipper" value="Shenzhen Tech Exports" /></label>
+          <label>Consignee Name <input id="sc_consignee" value="Bavaria Imports GmbH" /></label>
+          <div class="grid2">
+            <label>Origin Country <input id="sc_origin" value="CN" /></label>
+            <label>Destination Country <input id="sc_dest" value="DE" /></label>
+          </div>
+          <button class="btn-primary" id="sc_btn">Run Screening</button>
+          <div id="sc_result"></div>
+          <h4 class="mini-title">Incoterms 2020 Reference</h4>
+          <div id="incotermRef" class="chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE EVENTS -->
+    <section class="view" id="view-events">
+      <header class="page-head">
+        <h1>Live Events</h1>
+        <p>Every message the services publish on the bus, newest first — proof the system is event-driven.</p>
+      </header>
+      <div class="card"><div id="eventFeed" class="feed"></div></div>
+    </section>
+  </main>
+
+  <!-- Shipment detail drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer"><div id="drawerBody"></div></aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Archivo',sans-serif;background:#fff;color:#17140f;padding:22px 24px;width:812px}
+  .title{font-size:20px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase}
+  .sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:#7a7363;margin:4px 0 14px;text-transform:uppercase;letter-spacing:.5px}
+  .row{display:flex;justify-content:center}
+  .box{border:2px solid #17140f;border-radius:4px;padding:9px 16px;text-align:center;background:#f5f3ec}
+  .box .t{font-weight:800;font-size:13px}
+  .box .d{font-family:'JetBrains Mono',monospace;font-size:9px;color:#7a7363;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+  .client{background:#17140f;color:#fff;border-color:#17140f;min-width:260px}
+  .client .d{color:#c9bea8}
+  .gw{background:#c5720a;color:#fff;border-color:#c5720a;min-width:600px}
+  .gw .d{color:#ffe4c4}
+  .arrow{height:22px;display:flex;align-items:center;justify-content:center;color:#17140f;font-size:17px;position:relative}
+  .arrow .lab{position:absolute;left:51%;font-family:'JetBrains Mono',monospace;font-size:9px;color:#7a7363;white-space:nowrap}
+  .services{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+  .svc{width:186px;border:1.5px solid #17140f;border-top:4px solid #c5720a;border-radius:3px;padding:7px 7px;text-align:center;background:#fff}
+  .svc.orch{border-top-color:#1f7a4d;background:#f1f8f3}
+  .svc .t{font-weight:800;font-size:12px}
+  .svc .p{font-family:'JetBrains Mono',monospace;font-size:9px;color:#c5720a;margin-top:2px}
+  .svc.orch .p{color:#1f7a4d}
+  .svc .r{font-size:8.5px;color:#7a7363;margin-top:3px;line-height:1.2}
+  .db{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px}
+  .cyl{width:22px;height:14px;border:1.5px solid #1f7a4d;border-radius:50%/40%;background:#eaf5ee}
+  .db .lab{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:#1f7a4d}
+  .bus{background:#17140f;color:#fff;border-radius:4px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  .bus .t{font-weight:800;font-size:13px}
+  .bus .k{font-family:'JetBrains Mono',monospace;font-size:10px;color:#ffb703}
+  .pub{text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:#7a7363;margin:9px 0 2px;text-transform:uppercase;letter-spacing:1px}
+  .portals{display:flex;gap:10px;margin-top:12px}
+  .portal{flex:1;border:1.5px dashed #17140f;border-radius:4px;padding:9px 12px;background:#faf8f2}
+  .portal .t{font-weight:800;font-size:12px}
+  .portal .r{font-size:9px;color:#7a7363;margin-top:3px;line-height:1.3}
+  .portal .ev{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#bb2d12;margin-top:4px}
+  .legend{margin-top:13px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#7a7363;line-height:1.85}
+  .legend b{color:#17140f}
+  .sw{display:inline-block;width:18px;height:0;border-top:2px solid #17140f;vertical-align:middle;margin-right:5px}
+  .sw.ev{border-top:2px dashed #c5720a}
+</style></head>
+<body>
+  <div class="title">HERMES — Microservices Architecture</div>
+  <div class="sub">8 business services · API gateway · RabbitMQ event bus · database-per-service · human-in-the-loop portals</div>
+
+  <div class="row"><div class="box client"><div class="t">Client — Web Dashboard &amp; Role Portals</div><div class="d">single-page UI (nginx)</div></div></div>
+  <div class="arrow">↓<span class="lab">HTTPS / REST&nbsp;&nbsp;(/api/*)</span></div>
+  <div class="row"><div class="box gw"><div class="t">API GATEWAY</div><div class="d">routing · rate-limit · circuit breaker · correlation-id · API composition</div></div></div>
+  <div class="arrow">↓<span class="lab">REST (sync) — routed per path</span></div>
+
+  <div class="services">
+    <div class="svc"><div class="t">Shipment</div><div class="p">:4001</div><div class="r">Shipment aggregate · starts saga</div><div class="db"><div class="cyl"></div><div class="lab">shipment_db</div></div></div>
+    <div class="svc"><div class="t">Compliance</div><div class="p">:4003</div><div class="r">Duty · landed cost · screening</div><div class="db"><div class="cyl"></div><div class="lab">compliance_db</div></div></div>
+    <div class="svc"><div class="t">Booking</div><div class="p">:4002</div><div class="r">Carrier · multimodal route</div><div class="db"><div class="cyl"></div><div class="lab">booking_db</div></div></div>
+    <div class="svc"><div class="t">Documentation</div><div class="p">:4004</div><div class="r">B/L · invoice · CoO</div><div class="db"><div class="cyl"></div><div class="lab">doc_db</div></div></div>
+    <div class="svc"><div class="t">Finance</div><div class="p">:4005</div><div class="r">Letters of Credit · approval</div><div class="db"><div class="cyl"></div><div class="lab">finance_db</div></div></div>
+    <div class="svc"><div class="t">Tracking</div><div class="p">:4006</div><div class="r">Track &amp; trace milestones</div><div class="db"><div class="cyl"></div><div class="lab">tracking_db</div></div></div>
+    <div class="svc"><div class="t">Notification</div><div class="p">:4007</div><div class="r">Event fan-out (all events)</div><div class="db"><div class="cyl"></div><div class="lab">notif_db</div></div></div>
+    <div class="svc orch"><div class="t">Workflow ★</div><div class="p">:4008</div><div class="r">Saga orchestrator · human-task queue</div><div class="db"><div class="cyl"></div><div class="lab">workflow_db</div></div></div>
+  </div>
+
+  <div class="pub">▲ publish / subscribe domain events (async) ▼</div>
+  <div class="bus"><span class="t">RabbitMQ — Message Bus</span><span class="k">topic exchange: freight.events</span></div>
+
+  <div class="portals">
+    <div class="portal"><div class="t">★ Customs Desk — officer portal</div><div class="r">Reviews shipments the Compliance service put ON HOLD.</div><div class="ev">resolve → customs.cleared (resume) / customs.rejected (compensate)</div></div>
+    <div class="portal"><div class="t">$ Trade Finance — bank portal</div><div class="r">Approves or rejects each Letter of Credit.</div><div class="ev">resolve → finance.lc.approved / finance.lc.rejected</div></div>
+  </div>
+
+  <div class="legend">
+    <div><span class="sw"></span><b>Synchronous REST</b> — client → gateway → service; documentation / finance → shipment</div>
+    <div><span class="sw ev"></span><b>Asynchronous events</b> — choreographed saga over the bus, coordinated by the Workflow orchestrator</div>
+    <div><b>Human-in-the-loop</b> — the Workflow service turns holds &amp; LC requests into tasks for the Customs and Bank portals; their decisions are published as events that resume or compensate the saga</div>
+    <div><b>Database-per-service</b> — each service owns its own PostgreSQL database; data crosses only via events or the gateway</div>
+  </div>
+</body></html>

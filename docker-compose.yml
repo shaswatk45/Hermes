@@ -1,0 +1,161 @@
+# HERMES — Freight & Cargo Management / Global Trade Management platform
+# One command brings up the whole system: `docker compose up --build`
+#
+# Topology: 7 business microservices + API gateway + static dashboard, backed
+# by a single Postgres server (one isolated database per service) and a
+# RabbitMQ topic exchange that carries all domain events.
+
+x-service-base: &service-base
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+  environment: &broker-env
+    RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+
+services:
+  # ---- Infrastructure ----------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # Management UI (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # ---- Business microservices -------------------------------------------
+  shipment:
+    <<: *service-base
+    build: { context: ., dockerfile: services/shipment/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: shipment-service
+      PORT: 4001
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/shipment_db
+    ports: ["4001:4001"]
+
+  compliance:
+    <<: *service-base
+    build: { context: ., dockerfile: services/compliance/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: compliance-service
+      PORT: 4003
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/compliance_db
+    ports: ["4003:4003"]
+
+  booking:
+    <<: *service-base
+    build: { context: ., dockerfile: services/booking/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: booking-service
+      PORT: 4002
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/booking_db
+    ports: ["4002:4002"]
+
+  documentation:
+    <<: *service-base
+    build: { context: ., dockerfile: services/documentation/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: documentation-service
+      PORT: 4004
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/documentation_db
+      SHIPMENT_SERVICE_URL: http://shipment:4001
+    ports: ["4004:4004"]
+
+  finance:
+    <<: *service-base
+    build: { context: ., dockerfile: services/finance/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: finance-service
+      PORT: 4005
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/finance_db
+      SHIPMENT_SERVICE_URL: http://shipment:4001
+    ports: ["4005:4005"]
+
+  tracking:
+    <<: *service-base
+    build: { context: ., dockerfile: services/tracking/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: tracking-service
+      PORT: 4006
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/tracking_db
+    ports: ["4006:4006"]
+
+  notification:
+    <<: *service-base
+    build: { context: ., dockerfile: services/notification/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: notification-service
+      PORT: 4007
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/notification_db
+    ports: ["4007:4007"]
+
+  workflow:
+    <<: *service-base
+    build: { context: ., dockerfile: services/workflow/Dockerfile }
+    environment:
+      <<: *broker-env
+      SERVICE_NAME: workflow-service
+      PORT: 4008
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/workflow_db
+    ports: ["4008:4008"]
+
+  # ---- API gateway -------------------------------------------------------
+  gateway:
+    build: { context: ., dockerfile: gateway/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: api-gateway
+      PORT: 8080
+    ports:
+      - "8090:8080"
+    depends_on:
+      - shipment
+      - compliance
+      - booking
+      - documentation
+      - finance
+      - tracking
+      - notification
+      - workflow
+
+  # ---- Demo dashboard ----------------------------------------------------
+  frontend:
+    build: { context: ./frontend }
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - gateway
+
+volumes:
+  pgdata:
